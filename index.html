@@ -208,20 +208,11 @@ render();
     setTimeout(function(){ btn.innerText = "📋 Copy Password"; }, 2000);
   }
 if(table)document.getElementById("swlc").innerHTML="• TABLE #"+table+" •";
-var played=0;
-function playWelcome(){
-  if(played)return;
-  var txt="Welcome to Son of Swaad"+(table?", Table "+table:"");
-  var au=new Audio("https://google.com"+encodeURIComponent(txt));
-  au.play().then(function(){played=1;}).catch(function(){
-    var m=new SpeechSynthesisUtterance(txt);
-    m.pitch=1.2;m.rate=0.92;
-    window.speechSynthesis.speak(m);
-  });
-}
-window.addEventListener("load",playWelcome);
-document.addEventListener("touchstart",playWelcome,{once:true});
-document.addEventListener("click",playWelcome,{once:true});
+var au=new Audio("welcome.mp3");
+au.play().catch(function(){
+  document.addEventListener("touchstart",function(){au.play();},{once:true});
+  document.addEventListener("click",function(){au.play();},{once:true});
+});
 setTimeout(function(){
   var sp=document.getElementById("splash");
   if(sp){sp.style.opacity="0";setTimeout(function(){sp.style.display="none";},700);}

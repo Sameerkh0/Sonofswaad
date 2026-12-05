@@ -50,8 +50,7 @@ var D=[
   variants: [
    { label: "", price: 80 }
   ]
- },
- ];
+ },];
 var cart={},table="";
 try{var q=new URLSearchParams(location.search).get("table");var h=(location.hash||"").replace(/^#(table-?)?/,"");table=(q||h||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,10)}catch(e){}
 var tb=document.getElementById("tb"),tin=document.getElementById("tin"),tn=document.getElementById("tn");

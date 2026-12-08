@@ -345,7 +345,7 @@ document.getElementById("wa").onclick=function(){
     m+=cart[k]+" x "+d[0]+" ("+lb+") - ₹"+(pr*cart[k])+"\n";
   }
   m+="\n*Total: ₹"+t+"*";
-  location.href="https://wa.me"+WA_NUMBER+"?text="+encodeURIComponent(m);
+ location.href="whatsapp://send?phone="+WA_NUMBER+"&text="+encodeURIComponent(m);
 };
 
 renderCats();

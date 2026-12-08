@@ -70,56 +70,26 @@ main{max-width:560px;margin:0 auto;padding:6px 14px 115px}
 
   <div class="srch-box">
     <span>🔍</span>
-    <input type="textata-k="'+k+'">ADD</button>'}
+    <input type="text" id="srch" placeholder="Search dishes..." oninput="render()">
+  </div>
+  <div class="cats" id="cats"></div>
+</div>
 
-function render(){
-  var s="",q=(document.getElementById("srch")?document.getElementById("srch").value.toLowerCase().trim():"");
-  D.forEach(function(d,i){
-    var cat=getCat(i);
-    if(curCat!=="All"&&cat!==curCat)return;
-    if(q&&d[0].toLowerCase().indexOf(q)===-1)return;
-    var fl=d[4]||"Full",hl=d[5]||"Half";
-    s+='<div class="card"><img src="'+d[1]+'" alt="'+d[0]+'" loading="lazy"><h2>'+d[0]+'</h2>';
-    s+='<div class="row"><div class="l"><b>'+fl+'</b><span>₹'+d[2]+'</span></div>'+ctl(i,0)+'</div>';
-    if(d[3])s+='<div class="row"><div class="l"><b>'+hl+'</b><span>₹'+d[3]+'</span></div>'+ctl(i,1)+'</div>';
-    s+='</div>';
-  });
-  document.getElementById("menu").innerHTML=s||'<p style="text-align:center;color:#b8a6ab;padding:30px 0">No dish found</p>';
-  tot();
-}
-
-function tot(){
-  var n=0,t=0;
-  for(var k in cart){if(!cart[k])continue;var p=k.split("_"),d=D[p[0]];if(!d)continue;n+=cart[k];t+=cart[k]*d[p[1]==="0"?2:3];}
-  document.getElementById("cnt").textContent=n+(n===1?" item":" items");
-  document.getElementById("tot").textContent="₹"+t;
-  document.getElementById("wa").disabled=!n;
-}
-
-document.getElementById("menu").onclick=function(e){
-  var b=e.target.closest("button");if(!b||!b.dataset.a)return;
-  var k=key(b.dataset.i,b.dataset.k);
-  cart[k]=(cart[k]||0)+(b.dataset.a==="+"?1:-1);
-  if(cart[k]<=0)delete cart[k];
-  render();
-};
-
-document.getElementById("wa").onclick=function(){
-  if(!table){if(tn)tn.focus();if(tin)tin.style.outline="2px solid #fbbf24";return;}
-  var m="*New Order - Son of Swaad*\nTable: *"+table+"*\n\n",t=0;
-  for(var k in cart){
-    if(!cart[k])continue;
-    var p=k.split("_"),d=D[p[0]],isF=p[1]==="0",pr=d[isF?2:3],lb=isF?(d[4]||"Full"):(d[5]||"Half");
-    t+=cart[k]*pr;
-    m+=cart[k]+" x "+d[0]+" ("+lb+") - ₹"+(pr*cart[k])+"\n";
-  }
-  m+="\n*Total: ₹"+t+"*";
-  location.href="https://wa.me"+WA_NUMBER+"?text="+encodeURIComponent(m);
-};
-
-renderCats();
-render();
-</script>
+<div id="splash" style="position:fixed;inset:0;background:#120c0e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s">
+  <div style="color:#ff85a2;font-size:20px;letter-spacing:2px;margin-bottom:6px">WELCOME TO</div>
+  <div style="color:#ffffff;font-size:15px;letter-spacing:1px;margin-bottom:4px">THE</div>
+  <div style="color:#ffd166;font-size:36px;letter-spacing:2px;font-weight:700;text-align:center">SON OF SWAAD</div>
+  <div id="swlc" style="color:#ff85a2;font-size:14px;margin-top:10px"></div>
+</div>
+<main id="menu"></main>
+<div class="bar"><div class="in">
+  <div class="tin" id="tin"><label for="tn">Table no.</label><input id="tn" placeholder="e.g. 5" maxlength="10"></div>
+  <div class="tot"><span id="cnt">0 items</span><span id="tot">₹0</span></div>
+  <button class="wa" id="wa" disabled>Order on WhatsApp</button>
+</div></div>
+<script>
+var WA_NUMBER="058107469";
+ 
 
 
 <!-- Wi-Fi Popup (Always Hidden Password + Instant Offline QR) -->

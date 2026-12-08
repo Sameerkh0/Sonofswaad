@@ -254,7 +254,104 @@ var WA_NUMBER="971558107469";
   ["Malai Seekh Kebab", "kebab2.jpg", 209, 0, " "]
 ];
  
+var cart={},table="",curCat="All";
+var CAT_LIST=["All","Malai Magic","Punjabi Snacks","Momos","Tandoor Tikka","Chao Mao","Gravy","Hot Slurp","Garma Garam","Shakes","Mocktails","Mr. Paneer","Dal","Raita","Roti & Naan","Rice","Dessert","Thali","Snaxy","Fries","Rolla Rappa","Combos","Kebab"];
 
+function getCat(i){
+  if(i<=3)return"Malai Magic";
+  if(i<=9)return"Punjabi Snacks";
+  if(i<=14)return"Momos";
+  if(i<=19)return"Tandoor Tikka";
+  if(i<=21)return"Chao Mao";
+  if(i<=26)return"Gravy";
+  if(i<=31)return"Hot Slurp";
+  if(i<=34)return"Garma Garam";
+  if(i<=43)return"Shakes";
+  if(i<=50)return"Mocktails";
+  if(i<=56)return"Mr. Paneer";
+  if(i<=58)return"Dal";
+  if(i<=60)return"Raita";
+  if(i<=69)return"Roti & Naan";
+  if(i<=72)return"Rice";
+  if(i<=74)return"Dessert";
+  if(i<=77)return"Thali";
+  if(i<=82)return"Snaxy";
+  if(i<=86)return"Fries";
+  if(i<=94)return"Rolla Rappa";
+  if(i<=109)return"Chao Mao";
+  if(i<=113)return"Combos";
+  return"Kebab";
+}
+
+function renderCats(){
+  var h="";
+  for(var x=0;x<CAT_LIST.length;x++){
+    var c=CAT_LIST[x];
+    h+='<button class="cat-pill'+(curCat===c?' active':'')+'" onclick="setCat(\''+c+'\')">'+c+'</button>';
+  }
+  document.getElementById("cats").innerHTML=h;
+}
+function setCat(c){curCat=c;renderCats();render();}
+
+try{var q=new URLSearchParams(location.search).get("table");var h=(location.hash||"").replace(/^#(table-?)?/i,"");table=(q||h||"").replace(/[^0-9A-Za-z-]/g,"").slice(0,10)}catch(e){}
+var tb=document.getElementById("tb"),tin=document.getElementById("tin"),tn=document.getElementById("tn");
+function showT(){if(table){tb.style.display="inline-block";tb.textContent="Table "+table;tin.style.display="none"}else{tb.style.display="none";tin.style.display="flex"}}
+showT();
+if(tn)tn.oninput=function(){table=tn.value.replace(/[^0-9A-Za-z-]/g,"").slice(0,10);showT();tot();if(typeof updateSonOfSwaadButtons==="function")updateSonOfSwaadButtons();};
+
+function key(i,k){return i+"_"+k}
+function ctl(i,k){var n=cart[key(i,k)]||0;return n?'<div class="qty"><button data-a="-" data-i="'+i+'" data-k="'+k+'">-</button><span>'+n+'</span><button data-a="+" data-i="'+i+'" data-k="'+k+'">+</button></div>':'<button class="add" data-a="+" data-i="'+i+'" data-k="'+k+'">ADD</button>'}
+
+function render(){
+  var s="",q=(document.getElementById("srch")?document.getElementById("srch").value.toLowerCase().trim():"");
+  for(var i=0;i<D.length;i++){
+    var d=D[i];
+    var cat=getCat(i);
+    if(curCat!=="All"&&cat!==curCat)continue;
+    if(q&&d[0].toLowerCase().indexOf(q)===-1)continue;
+    var fl=d[4]||"Full",hl=d[5]||"Half";
+    s+='<div class="card"><img src="'+d[1]+'" alt="'+d[0]+'" loading="lazy"><h2>'+d[0]+'</h2>';
+    s+='<div class="row"><div class="l"><b>'+fl+'</b><span>₹'+d[2]+'</span></div>'+ctl(i,0)+'</div>';
+    if(d[3])s+='<div class="row"><div class="l"><b>'+hl+'</b><span>₹'+d[3]+'</span></div>'+ctl(i,1)+'</div>';
+    s+='</div>';
+  }
+  document.getElementById("menu").innerHTML=s||'<p style="text-align:center;color:#b8a6ab;padding:30px 0">No dish found</p>';
+  tot();
+}
+
+function tot(){
+  var n=0,t=0;
+  for(var k in cart){if(!cart[k])continue;var p=k.split("_"),d=D[p[0]];if(!d)continue;n+=cart[k];t+=cart[k]*d[p[1]==="0"?2:3];}
+  document.getElementById("cnt").textContent=n+(n===1?" item":" items");
+  document.getElementById("tot").textContent="₹"+t;
+  document.getElementById("wa").disabled=!n;
+}
+
+document.getElementById("menu").onclick=function(e){
+  var b=e.target.closest("button");if(!b||!b.dataset.a)return;
+  var k=key(b.dataset.i,b.dataset.k);
+  cart[k]=(cart[k]||0)+(b.dataset.a==="+"?1:-1);
+  if(cart[k]<=0)delete cart[k];
+  render();
+};
+
+document.getElementById("wa").onclick=function(){
+  if(!table){if(tn)tn.focus();if(tin)tin.style.outline="2px solid #fbbf24";return;}
+  var m="*New Order - Son of Swaad*\nTable: *"+table+"*\n\n",t=0;
+  for(var k in cart){
+    if(!cart[k])continue;
+    var p=k.split("_"),d=D[p[0]],isF=p[1]==="0",pr=d[isF?2:3],lb=isF?(d[4]||"Full"):(d[5]||"Half");
+    t+=cart[k]*pr;
+    m+=cart[k]+" x "+d[0]+" ("+lb+") - ₹"+(pr*cart[k])+"\n";
+  }
+  m+="\n*Total: ₹"+t+"*";
+  location.href="https://wa.me"+WA_NUMBER+"?text="+encodeURIComponent(m);
+};
+
+renderCats();
+render();
+</script>
+ 
 
 <!-- Wi-Fi Popup (Always Hidden Password + Instant Offline QR) -->
 <div id="wifiModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:999; align-items:center; justify-content:center; padding:16px;">
